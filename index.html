@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>설계공모 모아보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#eef1f4;--card:#f9fafb;--ink:#14213d;--sub:#5b6577;--line:#c9d1dc;--accent:#2b4cff;--hot:#d6336c;--ok:#1d7a5a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f1522;--card:#161e30;--ink:#e6ebf5;--sub:#8f9bb3;--line:#2a3550;--accent:#7b93ff;--hot:#ff7aa5;--ok:#58d3a4;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f1522;--card:#161e30;--ink:#e6ebf5;--sub:#8f9bb3;--line:#2a3550;--accent:#7b93ff;--hot:#ff7aa5;--ok:#58d3a4;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 "IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px;font-weight:700;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 18px}
+.notice{border:1px dashed var(--accent);color:var(--ink);padding:9px 12px;border-radius:4px;margin-bottom:18px;font-size:13.5px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.bar input,.bar select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-height:40px}
+.bar input{flex:1 1 200px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{color:var(--sub);font-size:13px;margin:6px 0 10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--sub);font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.name{font-weight:500;min-width:240px}
+td.name a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+td.name small{display:block;color:var(--sub);font-weight:400}
+.dday{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dday.soon{color:var(--hot)}
+.dday.mid{color:var(--accent)}
+.dday.done{display:inline-block;background:#6b7385;color:#fff;font-weight:500;padding:1px 8px;border-radius:3px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:1px 7px;font-size:12.5px;white-space:nowrap}
+.tag.open{background:#2b4cff;border-color:#2b4cff;color:#fff;font-weight:500}
+.tag.wait{background:#1d7a5a;border-color:#1d7a5a;color:#fff;font-weight:500}
+.tag.hot{background:#d6336c;border-color:#d6336c;color:#fff;font-weight:500}
+.tag.judge{border:1.5px solid var(--hot);color:var(--hot);font-weight:500}
+.tag.fin{background:#6b7385;border-color:#6b7385;color:#fff;font-weight:500}
+.empty{padding:36px 12px;text-align:center;color:var(--sub)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 16px;min-height:40px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tabs button{padding:0;width:46px;height:42px;display:flex;align-items:center;justify-content:center}
+#map{max-width:520px;margin:0 auto 18px}
+#map svg{width:100%;height:auto;display:block}
+#map path{vector-effect:non-scaling-stroke;stroke:var(--paper);stroke-width:1.2;cursor:pointer;fill:color-mix(in srgb,var(--accent) calc(var(--h)*1%),var(--card))}
+#map path.zero{fill:var(--card)}
+#map path.dim{opacity:.45;filter:url(#bl)}
+#map.zoom svg{-webkit-mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%)}
+#map path.on{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+#map g.pt{cursor:pointer;animation:ptin .5s .4s both}
+#map g.pt circle{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+@keyframes ptin{from{opacity:0}to{opacity:1}}
+#info{max-width:560px;margin:-6px auto 18px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:4px}
+#info b{font-size:16px}
+#info .meta{color:var(--sub);font-size:13px;margin:2px 0 6px}
+#info p{margin:0}
+#map g.pt.sel circle{stroke:var(--ink);stroke-width:3.5}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--sub);margin-bottom:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#map text{fill:var(--ink);cursor:pointer;font-family:inherit}
+#map text.nm{fill:var(--ink);font-weight:500;stroke:var(--paper);stroke-width:3.5;stroke-linejoin:round;paint-order:stroke}
+#map text.bn{fill:#fff;font-weight:700;text-anchor:middle}
+#map circle.bd{fill:#2b4cff;cursor:pointer}
+#map circle.bd.hot{fill:#d6336c}
+#map text.bn.hot{fill:#fff}
+#map circle.bd.zero{fill:var(--card);stroke:var(--sub);stroke-width:1}
+#map text.bn.zero{fill:var(--sub);font-weight:500}
+#map line{stroke:var(--sub);stroke-width:.8;pointer-events:none}
+#map .etc{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer;float:right}
+#map .etc.on{background:var(--ink);color:var(--paper)}
+#map[hidden]{display:none}
+@media (max-width:600px){h1{font-size:23px}</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>설계공모 모아보기</h1>
+  <p class="lead">마감이 가까운 공모부터 보여드려요. 매일 아침 새 공고로 갱신할 수 있게 만들었어요.</p>
+  <div class="notice" id="notice">지금 보이는 공모는 화면 확인용 샘플이에요. 실제 공고가 아니에요.</div>
+  <div class="tabs" id="tabs"><button class="on" data-v="list" title="목록 보기" aria-label="목록 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-v="map" title="지도 보기" aria-label="지도 보기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button></div>
+  <div id="map" hidden aria-label="지역별 공모"></div>
+  <div id="info" hidden></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="공모명, 발주처로 검색" aria-label="검색">
+    <select id="region" aria-label="지역"><option value="">지역 전체</option></select>
+    <select id="cat" aria-label="카테고리"><option value="">카테고리 전체</option></select>
+    <select id="status" aria-label="진행상태"><option value="">진행상태 전체</option></select>
+    <select id="sort" aria-label="정렬"><option value="due">마감 임박순</option><option value="fee">설계비 높은순</option><option value="new">공고일 최신순</option></select>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>마감</th><th>공모명</th><th>진행상태</th><th>지역</th><th>카테고리</th><th>설계비</th><th>연면적</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+// 샘플 데이터. d = 오늘 기준 작품접수 마감까지 남은 일수, p = 공고일이 며칠 전인지
+var SAMPLE=[
+{n:"OO시 복합문화센터 건립 설계공모",o:"OO시",r:"경기",c:"문화",s:"작품접수중",d:3,p:28,fee:4.2,a:6800,lat:37.45,lng:127.14,t:"문화센터, 도서관, 공연장을 한 건물에 묶는 복합시설 신축 공모예요."},
+{n:"△△초등학교 신축 현상설계",o:"△△교육지원청",r:"충남",c:"교육・연구",s:"작품접수중",d:9,p:20,fee:3.1,a:5200,lat:36.81,lng:127.15,t:"학교 통합 운영을 위한 초등학교 신축으로, 지역 개방형 체육관과 도서관을 함께 계획해요."},
+{n:"□□구 공공도서관 설계공모",o:"□□구청",r:"서울",c:"문화",s:"참가등록중",d:21,p:6,fee:5.6,a:7400,lat:37.55,lng:126.97,t:"구립 도서관 신축 공모예요. 열람실과 어린이 공간, 주민 커뮤니티 공간이 핵심이에요."},
+{n:"◇◇시 다목적체육관 건립 설계공모",o:"◇◇시",r:"경북",c:"체육",s:"작품접수중",d:6,p:24,fee:2.8,a:4300,lat:36.57,lng:128.73,t:"생활체육 활동과 대회를 함께 할 수 있는 다목적 체육관 신축 공모예요."},
+{n:"▽▽ 청년주택 설계공모(2단계)",o:"▽▽주택공사",r:"인천",c:"주거",s:"참가등록중",d:30,p:4,fee:9.4,a:21000,lat:37.46,lng:126.7,t:"청년 임대주택 단지를 짓는 2단계 공모로, 1단계 통과팀만 제안서를 내요."},
+{n:"☆☆군 보건소 이전 신축 설계",o:"☆☆군",r:"전남",c:"의료・복지",s:"예정",d:45,p:1,fee:2.2,a:3100,lat:34.62,lng:126.65,t:"낡은 보건소를 새 부지로 옮겨 짓는 공모로, 진료와 건강증진 기능을 계획해요."},
+{n:"◎◎ 역사 광장 조성 아이디어 공모",o:"◎◎시",r:"부산",c:"도시・교통",s:"작품접수중",d:14,p:12,fee:1.5,a:0,lat:35.12,lng:129.04,t:"역사 앞 광장과 보행 공간을 새로 만드는 아이디어 공모예요."},
+{n:"■■ 기숙사 신축 설계공모",o:"■■대학교",r:"대전",c:"교육・연구",s:"심사대기중",d:-3,p:40,fee:6.3,a:9800,lat:36.36,lng:127.36,t:"대학 신입생을 위한 기숙사 신축 공모로, 현재 심사 대기 중이에요."},
+{n:"●●시 청사 증축 설계공모",o:"●●시",r:"강원",c:"행정・업무",s:"심사중",d:-8,p:55,fee:7.1,a:11200,lat:37.88,lng:127.73,t:"좁아진 시청 청사를 늘려 짓는 증축 공모로, 현재 심사가 진행 중이에요."},
+{n:"▲▲ 119안전센터 신축 설계",o:"▲▲소방서",r:"충북",c:"안전",s:"작품접수중",d:17,p:9,fee:1.1,a:1400,lat:36.64,lng:127.49,t:"소방 출동 동선과 대원 생활공간을 함께 고려한 119안전센터 신축 공모예요."},
+{n:"◆◆ 관광안내센터 설계공모",o:"◆◆군",r:"제주",c:"관광・상업",s:"참가등록중",d:26,p:3,fee:1.9,a:1800,lat:33.5,lng:126.53,t:"관광객 안내와 지역 특산물 홍보 기능을 갖춘 관광안내센터 설계 공모예요."},
+{n:"▷▷ 노인복지관 리모델링 설계",o:"▷▷구청",r:"광주",c:"의료・복지",s:"완료",d:-30,p:70,fee:1.7,a:2600,lat:35.16,lng:126.85,t:"오래된 노인복지관 내부를 새로 고치는 리모델링 공모로, 이미 완료됐어요."}
+];
+var DAY=86400000,today=new Date();today.setHours(0,0,0,0);
+function iso(off){return new Date(today.getTime()+off*DAY).toISOString().slice(0,10)}
+function load(){
+  return fetch("data.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    document.getElementById("notice").style.display="none";return j;
+  }).catch(function(){
+    return SAMPLE.map(function(x){return {name:x.n,org:x.o,region:x.r,category:x.c,status:x.s,due:iso(x.d),posted:iso(-x.p),fee:x.fee,area:x.a,lat:x.lat,lng:x.lng,desc:x.t}});
+  });
+}
+// data.json 형식(lat,lng는 대상지 위도·경도, desc는 한 줄 설명, 선택): [{name,org,region,category,status,due:"YYYY-MM-DD",posted:"YYYY-MM-DD",fee:억,area:㎡}]
+var all=[],$=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function left(due){return Math.round((new Date(due+"T00:00:00")-today)/DAY)}
+function fill(id,key){
+  var v=[];all.forEach(function(x){if(x[key]&&v.indexOf(x[key])<0)v.push(x[key])});
+  v.sort().forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;$(id).appendChild(o)});
+}
+var MAP={"paths":{"제주":"M179,514L180,515L183,515L183,516L185,518L189,518L190,521L189,522L190,524L192,524L192,525L191,526L189,532L186,534L183,541L181,541L179,541L176,544L169,544L164,548L163,547L157,548L156,549L153,549L152,548L150,548L148,547L146,549L141,548L137,552L134,548L130,546L128,542L128,537L136,530L136,528L140,526L140,525L142,525L146,522L147,523L154,520L155,519L157,519L159,518L160,519L164,517L167,517L168,515L177,515Z","경남":"M299,404L301,404L302,407L299,407L298,405ZM319,387L321,392L320,393L318,393L317,390ZM299,385L301,387L300,389L297,388L296,386L297,385ZM282,376L282,379L285,381L285,386L281,384L281,385L278,385L277,384L276,382L280,376ZM271,374L273,374L274,377L271,381L273,386L275,386L276,388L279,385L284,386L284,389L284,389L284,394L281,397L281,396L276,398L275,396L275,391L271,392L272,395L270,397L266,394L267,392L263,383L265,381L265,379L267,378L269,374ZM335,364L338,365L339,366L337,368L337,370L339,374L339,377L337,380L338,381L340,379L341,382L337,385L340,389L338,389L338,387L335,387L335,390L332,392L333,394L336,395L331,396L332,397L330,399L327,397L329,395L327,395L324,390L328,388L327,383L322,388L321,385L319,385L318,381L323,376L325,378L327,377L330,378L328,374L330,372L333,372L333,370L331,370L331,367L333,366L333,370ZM310,306L311,306L315,305L316,303L321,303L321,300L323,299L324,305L328,309L329,309L334,307L336,308L337,309L344,311L345,308L350,307L351,305L355,303L357,304L360,306L362,305L364,306L363,309L359,311L361,314L371,318L373,323L376,324L378,323L380,327L378,331L376,332L374,331L372,333L371,337L368,339L367,338L366,340L363,340L362,344L352,346L351,348L352,350L351,351L349,352L345,352L346,354L348,355L349,357L345,359L344,358L340,359L337,358L336,353L334,355L332,353L330,354L328,351L328,347L326,349L329,355L329,358L332,361L327,363L323,357L322,358L320,357L318,358L317,361L316,361L315,363L313,362L311,363L311,365L316,363L316,361L319,362L318,364L321,367L318,370L316,369L314,379L315,381L317,377L318,380L317,381L317,384L314,385L316,386L315,391L314,392L313,392L310,389L311,387L307,386L309,385L310,386L310,383L312,382L310,380L309,382L304,378L309,378L307,374L304,375L304,377L303,378L301,377L302,375L299,374L296,375L296,379L289,378L284,376L282,373L284,370L283,368L283,367L282,365L280,366L281,369L278,369L278,371L276,369L275,371L273,367L271,373L269,374L262,374L260,371L262,367L261,365L260,363L258,362L258,360L256,360L254,358L254,355L248,349L247,342L246,341L245,337L248,334L247,331L250,327L252,326L252,323L250,322L249,321L249,320L251,319L248,314L245,311L249,305L248,303L250,297L251,296L251,291L256,287L258,282L261,283L265,280L266,280L267,278L270,275L270,277L271,278L272,277L274,279L274,281L278,281L280,284L282,283L284,284L285,283L290,284L290,288L292,288L293,291L295,291L296,295L296,299L293,300L293,302L295,301L296,303L299,303L299,301L301,303L305,302L309,303Z","경북":"M399,302L391,299L387,302L383,302L383,297L379,295L375,295L374,294L373,296L369,297L368,299L368,303L366,302L360,306L357,304L355,303L351,305L350,307L345,308L344,311L337,309L336,308L334,307L329,309L328,309L324,305L323,299L324,295L327,293L330,293L330,294L331,297L336,295L337,291L336,288L338,286L338,284L341,281L342,278L342,275L340,274L341,269L339,266L336,265L330,266L328,269L325,269L323,269L323,273L323,275L320,277L319,277L318,276L319,273L316,273L314,274L311,280L312,282L314,282L319,284L318,286L314,286L311,290L312,292L315,294L315,297L314,298L308,297L309,299L313,303L311,306L310,306L309,303L305,302L301,303L299,301L299,303L296,303L295,301L293,302L293,300L296,299L296,295L295,291L293,291L292,288L290,288L290,284L285,283L284,284L282,283L280,284L278,281L274,281L274,279L272,277L271,278L270,277L270,274L272,272L271,268L269,267L269,264L272,261L274,261L276,259L277,254L278,253L279,251L277,247L278,246L280,245L283,247L284,246L282,242L283,240L280,239L277,241L274,238L270,237L269,238L267,238L266,235L267,233L270,230L269,222L270,217L272,215L271,213L269,212L268,208L265,208L263,206L265,204L267,204L267,202L268,202L269,200L270,202L274,203L274,199L270,196L274,196L274,194L276,191L278,193L281,192L283,194L285,194L285,193L282,190L284,183L286,184L288,184L291,181L293,183L297,183L297,180L299,180L299,177L303,179L306,183L310,185L311,183L314,184L316,180L316,178L314,177L316,172L322,167L322,166L324,165L326,163L326,161L328,160L331,160L333,158L341,162L342,161L341,159L344,156L348,156L349,159L353,160L355,155L357,155L359,157L360,156L367,158L368,155L370,154L373,156L378,160L381,160L380,157L384,154L384,153L386,153L390,150L392,150L393,152L393,154L397,158L396,159L396,162L396,164L396,166L396,169L396,176L401,188L400,189L401,195L398,198L396,203L396,206L398,210L399,215L398,217L398,223L393,232L393,237L393,240L394,242L393,247L395,250L395,253L398,256L393,261L393,263L397,267L399,267L403,264L407,258L409,259L410,264L408,267L406,273L405,274L405,280L404,285L402,288L403,290L401,298ZM519,108L520,112L520,115L515,118L513,117L510,115L511,113L509,112Z","전남":"M40,460L41,461L44,465L43,465L40,463ZM160,452L163,453L162,455L158,458L156,456L157,453ZM169,450L171,451L170,454L171,456L169,459L167,457L166,455L168,453L167,452L168,450ZM188,448L191,452L190,454L187,455L184,452L186,449ZM161,446L165,448L166,450L165,450L165,452L163,453L160,451ZM118,438L119,439L121,439L122,442L121,441L119,442L118,441L117,441L116,439ZM196,435L198,436L197,438L195,440L193,438L193,437ZM184,434L184,435L186,434L188,436L187,439L186,438L184,440L183,437L181,437L180,438L179,437L179,435L181,436ZM200,432L201,433L204,434L205,436L204,436L201,437L197,434L198,432ZM171,429L175,432L176,437L178,438L177,440L175,441L174,440L172,440L168,436L167,431ZM192,428L193,429L190,434L186,432L186,430L189,429L191,430ZM183,425L186,430L180,431L178,434L178,434L178,431L177,431L177,429L179,426ZM201,424L202,424L203,426L202,429L200,427L200,424ZM235,422L238,423L239,422L241,425L241,426L238,428L237,426L235,425L234,424ZM215,420L216,422L214,426L207,426L205,423L207,420L208,422L212,420L213,420ZM235,415L236,415L235,418L237,418L238,420L234,421L234,420L235,419L233,417ZM258,414L259,414L263,420L261,421L257,418L256,415ZM135,410L140,412L140,414L142,415L146,419L145,423L144,424L145,425L140,429L139,429L138,430L136,430L136,432L129,434L126,434L126,432L124,431L122,428L123,425L126,422L129,421L129,419L131,418L133,416L136,415L136,414L134,412ZM120,405L124,410L122,412L123,414L122,414L121,415L118,416L118,413L120,413L121,411L120,408L118,408L119,406ZM118,403L118,408L120,411L119,412L116,413L115,406L117,405L117,404ZM127,401L130,403L130,406L128,407L125,407L123,404L124,402ZM68,399L70,400L69,401L69,403L67,403L68,405L66,405L66,407L64,406L64,405L65,401L66,399ZM259,395L262,397L262,399L261,401L262,403L262,408L263,410L262,411L259,410L255,407L257,405L257,403L259,402L259,400ZM112,396L116,398L115,400L112,403L108,401L107,398L110,397L111,395ZM121,391L122,392L125,391L126,393L128,393L130,396L131,397L126,400L124,401L120,397L121,393L120,392ZM114,388L114,393L110,393L110,395L110,397L108,397L106,396L105,392L107,391L109,391L112,388ZM129,388L129,393L126,392L125,391L123,391L123,389L125,389L127,386ZM124,380L126,381L127,384L124,386L124,388L123,389L119,384L121,383L123,383ZM256,379L258,379L258,381L256,382L254,380ZM139,376L140,378L142,378L143,379L141,379L141,382L144,382L145,384L144,387L142,387L142,385L142,384L137,383L136,385L133,384L138,382L139,379L138,377ZM120,375L122,376L123,378L122,382L119,383L114,382L114,381L116,377L117,377L119,376ZM258,374L258,375L260,375L262,377L262,380L260,379L260,378L255,377L257,374ZM132,370L133,370L131,377L130,374ZM125,365L129,367L130,370L129,374L128,375L125,373L126,372L125,368L123,368ZM127,362L131,364L131,366L127,365L125,363ZM128,354L125,356L124,362L122,363L120,362L118,362L118,358L121,357L124,354ZM245,337L246,341L247,342L248,349L254,355L254,358L256,360L258,360L258,362L260,363L261,365L262,367L260,372L257,373L254,377L250,380L248,377L246,377L248,379L246,381L250,386L251,384L252,385L255,383L261,383L260,387L258,391L259,392L259,395L255,397L251,393L248,399L250,404L248,405L246,404L244,405L242,403L242,400L246,393L243,388L240,388L241,385L239,381L236,384L230,386L232,388L229,389L229,391L230,392L230,393L228,395L229,398L234,399L234,402L236,402L236,403L237,404L239,410L237,411L235,411L234,411L231,410L229,411L231,413L233,414L230,419L228,419L228,421L224,422L225,425L223,425L221,422L219,421L220,419L218,417L214,417L213,416L211,417L208,417L206,414L206,413L211,409L211,406L213,404L214,406L216,405L218,398L220,397L221,399L220,402L223,402L224,398L224,394L222,394L221,396L219,395L218,396L217,392L212,400L207,399L206,401L203,403L201,405L196,408L198,408L195,412L196,415L195,415L194,416L195,418L194,419L195,421L192,425L187,424L188,427L180,423L180,412L178,409L177,420L176,420L176,422L174,425L165,429L166,434L164,435L164,437L160,437L159,439L157,440L157,438L158,436L157,433L154,434L154,431L155,431L155,429L157,428L155,426L154,427L152,424L153,423L152,422L153,419L152,416L150,415L150,414L148,415L146,413L142,412L140,412L140,410L137,409L138,406L137,406L136,403L138,393L139,393L142,395L143,399L143,399L143,401L146,407L150,410L150,408L145,405L143,400L145,399L147,396L145,395L146,392L152,390L151,389L148,390L145,391L144,390L148,383L147,379L148,377L147,376L147,372L146,371L145,376L143,377L139,372L140,370L142,371L144,370L143,368L147,366L146,363L143,364L142,359L139,363L138,362L136,363L137,364L136,367L133,366L134,364L133,362L128,361L128,358L130,357L134,358L136,354L141,355L143,353L142,359L145,361L147,360L148,362L147,365L151,363L152,361L151,360L152,359L151,357L149,357L148,354L143,349L140,350L139,345L140,342L141,343L141,339L144,339L146,337L148,327L149,325L154,325L155,326L154,329L157,333L157,335L158,337L160,336L163,337L162,335L164,334L168,336L169,332L172,333L173,331L175,330L175,328L176,325L176,322L177,321L182,321L183,319L189,323L188,324L191,328L194,328L195,327L194,325L200,321L200,324L201,324L199,329L201,330L202,329L203,331L202,334L201,334L201,336L206,338L211,334L215,336L215,334L218,337L221,336L222,337L226,336L229,337L232,332L236,331L238,332Z","전북":"M250,259L251,262L253,260L255,263L262,265L263,264L267,262L269,264L269,267L271,268L272,272L270,274L270,275L267,278L266,280L265,280L261,283L258,282L256,287L251,291L251,296L250,297L248,303L249,305L245,311L248,314L251,319L249,320L249,321L250,322L252,323L252,326L250,327L247,331L248,334L246,337L245,337L238,332L236,331L232,332L229,337L226,336L222,337L221,336L218,337L215,334L215,336L211,334L206,338L201,336L201,334L202,334L203,331L202,329L201,330L199,329L201,324L200,324L200,321L194,325L195,327L194,328L191,328L188,324L189,323L183,319L182,321L177,321L176,322L176,325L175,328L175,330L173,331L172,333L169,332L168,336L164,334L162,335L163,337L160,336L158,337L157,335L157,333L154,329L155,326L154,325L150,324L154,315L157,314L159,315L161,313L164,313L165,310L168,310L169,312L170,309L167,308L165,309L159,308L158,309L155,309L153,307L153,304L158,298L162,297L164,295L166,292L166,288L167,287L172,287L178,289L179,287L175,285L172,281L175,280L179,280L181,277L179,276L178,278L174,278L170,277L170,278L165,278L165,272L158,272L157,269L167,269L169,268L171,266L174,267L176,264L181,263L186,260L186,255L188,252L191,252L193,250L196,252L197,251L199,252L201,252L202,257L204,258L208,259L208,258L211,258L212,257L213,258L214,256L217,257L218,255L219,255L222,254L225,253L226,255L227,261L228,263L230,266L232,264L235,268L236,268L237,269L241,267L241,263L246,264L248,266L249,262L248,262L248,260Z","충남":"M150,227L152,230L147,229L146,228ZM144,204L146,205L147,207L147,213L150,219L150,224L149,225L146,224L145,225L142,222L141,209L140,208L140,207ZM189,174L197,171L200,172L203,171L206,167L208,168L209,167L214,169L217,173L219,173L222,176L222,178L225,179L224,182L226,182L230,185L229,186L231,188L231,189L230,190L229,189L225,190L225,192L222,193L222,195L220,196L217,196L214,192L210,192L208,194L209,196L210,196L210,197L210,199L210,205L213,207L213,209L211,212L212,213L211,214L214,220L214,221L218,225L220,224L219,230L220,231L218,233L217,237L220,239L220,242L223,244L225,247L227,244L227,239L228,239L229,239L229,241L231,245L233,247L238,242L241,241L245,243L246,244L247,250L246,253L250,259L248,260L248,262L249,262L248,266L246,264L241,263L241,267L237,269L236,268L235,268L232,264L230,266L228,263L227,261L226,255L225,253L222,254L219,255L218,255L217,257L214,256L213,258L212,257L211,258L208,258L208,259L204,258L202,257L201,252L199,252L197,251L196,252L193,250L191,252L188,252L186,255L186,260L181,263L176,264L175,266L169,265L170,263L168,261L167,261L167,257L162,252L161,253L159,251L157,251L158,247L159,246L158,242L160,240L156,233L160,231L156,228L154,227L155,223L154,215L154,214L153,211L151,207L152,206L154,205L152,203L153,200L153,199L151,198L151,201L149,205L145,202L144,198L143,198L144,203L139,207L138,206L139,202L138,199L136,198L137,192L131,198L129,197L125,198L125,196L127,196L127,195L129,193L132,194L133,193L131,192L130,190L128,189L127,190L127,192L126,193L125,192L125,191L123,188L125,187L126,186L128,182L126,181L128,180L129,181L130,180L130,178L132,175L135,173L134,176L133,177L134,178L135,177L137,176L139,172L138,168L140,167L140,169L139,172L141,175L139,180L141,181L138,183L139,184L142,183L141,181L141,179L144,180L145,178L144,177L148,174L146,170L142,169L142,167L141,165L145,163L150,163L152,164L154,168L155,166L152,162L156,158L157,158L158,160L167,165L173,164L179,167L181,172L181,172L183,179L184,177L190,176Z","충북":"M333,158L331,160L328,160L326,161L326,163L324,165L322,166L322,167L316,172L314,177L316,178L316,180L314,184L311,183L310,185L306,183L303,179L299,177L299,180L297,180L297,183L293,183L291,181L288,184L286,184L284,183L282,190L285,193L285,194L283,194L281,192L278,193L276,191L274,194L274,196L270,196L274,199L274,203L270,202L269,200L268,202L267,202L267,204L265,204L263,206L265,208L268,208L269,212L271,213L272,215L270,217L269,222L270,230L267,233L266,235L267,238L269,238L270,237L274,238L277,241L280,239L283,240L282,242L284,246L283,247L280,245L277,247L279,251L278,253L277,254L276,259L274,261L272,261L269,264L267,262L263,264L262,265L255,263L253,260L251,262L246,253L247,250L246,244L245,243L241,241L238,242L237,240L238,232L240,229L240,227L243,226L242,223L239,223L238,225L237,222L238,221L236,220L234,220L230,220L230,211L229,211L228,209L225,209L224,207L222,207L222,204L220,202L222,197L220,196L222,195L222,193L225,192L225,190L229,189L230,190L231,189L231,188L229,186L230,185L226,182L224,182L225,179L222,178L222,176L221,175L222,172L230,168L229,166L229,165L232,164L235,162L235,160L237,159L238,160L239,159L244,160L244,158L249,155L250,150L254,151L259,142L259,146L262,150L269,148L271,149L274,145L273,141L275,139L278,138L281,140L283,143L282,144L283,145L286,145L290,142L294,142L294,141L296,139L298,141L300,141L302,143L305,142L307,142L306,144L302,147L301,148L302,149L304,150L307,148L312,149L312,151L314,153L318,153L319,152L322,153L324,155Z","강원":"M392,150L390,150L386,153L384,153L384,154L380,157L381,160L378,160L373,156L370,154L368,155L367,158L360,156L359,157L357,155L355,155L353,160L349,159L348,156L344,156L341,159L342,161L341,162L340,160L337,160L331,157L324,155L322,153L319,152L318,153L314,153L312,151L312,149L307,148L304,150L301,148L306,144L307,142L305,142L302,143L300,141L298,141L296,139L294,141L294,142L290,142L286,145L283,145L282,144L283,143L281,140L278,138L275,139L273,141L274,145L271,149L269,148L262,150L259,146L258,143L259,138L259,134L260,133L260,127L261,127L263,121L261,113L263,110L266,110L267,108L264,107L262,105L260,105L259,104L255,105L247,98L243,100L241,99L243,97L243,91L239,90L242,87L240,84L241,82L240,81L241,79L245,75L246,75L248,72L247,67L242,66L241,62L238,63L235,61L233,52L232,51L231,52L230,51L229,51L223,53L223,51L220,51L220,49L221,45L219,44L215,48L213,46L211,42L210,39L209,38L208,39L206,38L206,33L208,31L209,29L210,28L212,30L217,28L223,30L225,29L229,28L232,28L234,30L236,30L237,32L239,32L245,28L250,29L254,29L255,28L257,28L261,26L263,29L270,28L278,30L285,31L297,24L303,18L304,14L305,2L306,0L308,0L312,5L316,14L318,17L317,17L317,19L322,25L323,28L325,31L328,38L330,47L334,53L335,56L339,60L345,69L348,73L348,74L352,80L366,96L365,99L366,101L371,106L371,109L372,111L377,118L378,122L382,126L384,132L389,136L389,137L391,140L390,141L390,145Z","경기":"M165,133L161,136L165,138L166,140L168,141L168,143L165,142L164,143L163,142L161,144L159,143L159,142L161,138L160,136L161,136ZM259,142L254,151L250,150L249,155L244,158L244,160L239,159L238,160L237,159L235,160L235,162L232,164L229,165L229,166L230,168L222,172L221,175L219,173L215,172L214,169L206,167L203,171L200,172L197,171L189,174L189,172L188,171L186,171L186,170L182,165L180,164L180,161L176,161L176,159L178,154L177,153L178,151L180,151L181,149L180,147L179,148L176,148L175,150L171,153L170,150L171,149L169,148L170,142L169,140L171,138L180,140L180,137L183,135L181,134L178,135L174,134L172,130L171,129L177,121L178,121L179,119L178,116L176,115L176,112L177,112L178,108L182,109L183,111L182,114L182,116L184,116L186,114L189,120L191,119L192,120L194,120L197,117L198,118L200,118L200,119L202,121L205,118L209,116L210,113L208,113L212,107L211,105L205,107L205,105L207,103L206,99L205,98L205,94L204,93L201,94L198,93L195,98L196,100L195,100L193,97L190,99L189,104L187,105L185,106L181,103L180,105L174,104L172,102L169,99L167,100L166,103L162,105L158,98L159,97L158,96L158,93L157,92L158,88L157,86L159,86L161,87L165,88L169,84L170,80L169,79L171,76L170,74L170,67L173,69L176,67L175,65L177,64L183,63L182,61L183,59L186,61L188,57L188,55L185,53L183,55L182,54L180,54L176,50L178,47L186,40L188,42L193,41L194,42L196,41L195,39L206,33L206,38L208,39L209,38L210,39L211,42L213,46L215,48L219,44L221,45L220,49L220,51L223,51L223,53L229,51L230,51L231,52L232,51L233,52L235,61L238,63L241,62L242,66L247,67L248,69L248,72L246,75L245,75L241,79L240,81L241,82L240,84L242,87L239,90L243,91L243,97L241,99L243,100L247,98L255,105L259,104L260,105L262,105L264,107L267,108L266,110L263,110L261,113L263,121L261,127L260,127L260,133L259,134Z","세종":"M220,196L222,197L220,202L222,204L222,207L224,207L225,209L228,209L229,211L230,211L231,213L230,216L228,215L227,217L226,221L224,223L220,224L218,225L214,221L214,220L211,214L212,213L211,212L213,209L213,207L210,205L210,199L210,197L210,196L209,196L208,194L210,192L214,192L217,196Z","울산":"M399,302L398,304L400,309L399,310L400,311L398,319L394,320L391,323L392,323L390,330L391,332L388,333L387,335L385,333L385,331L384,329L380,330L379,329L380,327L378,323L375,324L371,319L371,318L361,314L359,311L363,309L364,306L362,305L366,302L368,303L368,299L369,297L373,296L374,294L375,295L379,295L383,298L383,302L387,302L391,299Z","대전":"M238,242L233,247L231,245L229,241L229,239L228,239L227,239L227,244L225,247L223,244L220,242L220,239L217,237L218,233L220,231L219,230L220,224L221,223L224,223L226,221L227,217L228,215L230,217L230,220L234,220L236,220L238,221L237,222L238,225L239,223L242,223L243,226L240,227L240,229L238,232L237,240Z","광주":"M189,342L191,343L195,349L197,349L199,351L198,352L198,356L196,359L194,359L193,361L191,361L191,359L186,361L185,360L182,363L180,362L179,363L177,359L176,357L170,357L168,356L168,352L170,351L169,349L170,349L171,346L174,347L175,343L177,342L177,344L181,346Z","인천":"M123,137L128,140L126,143L124,143L124,142L122,141L122,139ZM153,135L155,136L156,138L152,141L150,141L151,137ZM148,123L151,125L150,127L149,127L147,124ZM162,113L163,115L156,117L155,119L151,122L149,121L147,119L145,119L144,117L150,113L154,113L156,110L161,112ZM180,105L178,108L177,112L176,112L176,115L178,116L179,119L178,121L177,121L175,125L169,129L165,130L165,126L164,125L164,121L164,108L162,105L166,103L167,100L169,99L174,104ZM142,88L141,91L145,94L146,96L143,99L141,99L141,97L141,95L137,92L138,91L138,89ZM136,81L142,83L141,86L139,87L135,86L133,88L132,86L133,82L134,81ZM158,89L158,96L159,97L158,99L160,103L158,104L157,105L156,104L154,105L154,104L148,104L146,102L145,100L148,98L146,94L144,93L143,91L143,88L144,87L143,84L147,80L150,80L156,85ZM8,78L9,78L8,82L6,82L6,81ZM6,64L10,65L10,67L8,68L7,71L2,70L0,67L0,65L2,66Z","대구":"M323,299L321,300L321,303L316,303L315,305L311,306L310,306L311,306L313,303L309,299L308,297L314,298L315,297L315,294L312,292L311,290L314,286L318,286L319,284L314,282L312,282L311,280L314,274L316,273L319,273L318,276L319,277L320,277L323,275L323,273L323,269L325,269L328,269L330,266L336,265L339,266L341,269L340,274L342,275L342,278L341,281L338,284L338,286L336,288L337,291L336,294L336,295L331,297L330,294L330,293L327,293L324,295Z","부산":"M387,335L384,336L383,340L382,341L383,343L380,349L378,350L378,352L373,353L372,355L372,358L367,357L367,356L366,356L365,357L367,358L370,362L369,363L365,360L364,362L359,365L358,360L355,359L355,360L348,360L349,363L348,367L346,366L346,364L345,363L347,362L348,361L347,358L349,357L348,355L346,354L345,352L349,352L351,351L352,350L351,348L352,346L362,344L363,340L366,340L367,338L368,339L371,337L372,333L374,331L376,332L378,331L379,329L380,330L384,329L385,331L385,333Z","서울":"M178,108L181,103L185,106L187,105L189,104L190,99L193,97L195,100L196,100L195,98L198,93L201,94L204,93L205,94L205,98L206,99L207,103L205,105L205,107L211,105L212,107L208,113L210,113L209,116L201,121L200,119L200,118L198,118L197,117L194,120L192,120L191,119L189,120L186,114L184,116L182,116L182,114L183,111L182,109Z"},"cent":{"제주":[162,533],"경남":[306,337],"경북":[333,241],"전남":[189,382],"전북":[205,296],"충남":[183,211],"충북":[268,193],"강원":[293,93],"경기":[204,106],"세종":[219,208],"울산":[381,312],"대전":[230,232],"광주":[183,352],"인천":[171,113],"대구":[324,286],"부산":[365,350],"서울":[195,108]},"w":520,"h":552};
+var PJ=[0.809017, 100.814283, -38.611009, 101.898781];
+var PV=[0,0,MAP.w,MAP.h],AN=0,BB={};
+function bbox(k){
+  var v=MAP.paths[k].match(/-?\d+/g).map(Number),x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(var i=0;i<v.length;i+=2){x0=Math.min(x0,v[i]);x1=Math.max(x1,v[i]);y0=Math.min(y0,v[i+1]);y1=Math.max(y1,v[i+1])}
+  var w=(x1-x0)*1.8,h=(y1-y0)*1.8,r=MAP.w/MAP.h;
+  if(w/h<r)w=h*r;else h=w/r;
+  if(w<110){w=110;h=w/r}
+  return [(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h];
+}
+var OUT={"서울":[195,106,0,-15,"middle"],"인천":[166,116,-14,4,"end"],"세종":[219,206,-14,4,"end"],"대전":[231,234,-14,4,"end"],"광주":[183,352,-14,4,"end"],"대구":[324,286,14,4,"start"],"울산":[383,310,14,4,"start"],"부산":[365,352,14,4,"start"]};
+function bdg(k,x,y,r,fs,c){
+  var o=all.filter(function(v){return v.region===k&&left(v.due)>=0}).map(function(v){return left(v.due)});
+  var cl=c?"":"zero";
+  return "<circle class='bd "+cl+"' cx='"+x+"' cy='"+y+"' r='"+r+"'/><text class='bn "+cl+"' x='"+x+"' y='"+(y+fs*0.36)+"' font-size='"+fs+"'>"+c+"</text>";
+}
+var INN={"강원":[293,93],"경기":[232,128],"충북":[268,193],"충남":[165,192],"전북":[205,296],"전남":[189,392],"경북":[333,241],"경남":[306,337],"제주":[162,533]};
+var IC={"교육":"M12 3L1 9l11 6 9-4.9V17h2V9z M5 13.2v4L12 21l7-3.8v-4L12 17z","관광":"M3 8h18l-1.5 14h-15z M8 8V6a4 4 0 0 1 8 0v2h-2V6a2 2 0 0 0-4 0v2z","주거":"M12 2L1 12h3v10h6v-6h4v6h6V12h3z","도시":"M4 3h16a1 1 0 0 1 1 1v13a2 2 0 0 1-1 1.7V21h-3v-2H7v2H4v-2.3A2 2 0 0 1 3 17V4a1 1 0 0 1 1-1z M5 6h14v5H5z M7.5 13.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M16.5 13.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z","안전":"M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5z M10.5 15.5L7 12l1.4-1.4 2.1 2.1 5.1-5.1L17 9z","의료":"M9 2h6v7h7v6h-7v7H9v-7H2V9h7z","체육":"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 4.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15z M11 5h2v14h-2z M5 11h14v2H5z","문화":"M12 2L2 8v2h20V8z M4 11h3v8H4z M10.5 11h3v8h-3z M17 11h3v8h-3z M2 20h20v2H2z","행정":"M4 22V3h11v7h5v12z M7 6h2v2H7z M7 10h2v2H7z M7 14h2v2H7z M11 6h2v2h-2z M11 10h2v2h-2z M11 14h2v2h-2z M16 13h2v2h-2z"};
+function icoSvg(cat){var p=IC[(cat||"").slice(0,2)];return p?"<svg width='20' height='20' viewBox='0 0 24 24' fill='currentColor' fill-rule='evenodd' style='vertical-align:-4px;margin-right:6px'><path d='"+p+"'/></svg>":""}
+var SEL=-1;
+function showInfo(){
+  var e=$("info");
+  if(SEL<0){e.hidden=true;return}
+  var v=all[SEL],l=left(v.due);
+  e.innerHTML="<b>"+icoSvg(v.category)+esc(v.name)+"</b><div class='meta'>"+esc(v.org)+" · "+esc(v.category)+" · "+(v.fee?"설계비 "+v.fee+"억 · ":"")+(v.area?"연면적 "+v.area.toLocaleString()+"㎡ · ":"")+"마감 "+esc(v.due)+" ("+(l<0?"마감":l===0?"오늘":"D-"+l)+")</div><p>"+esc(v.desc||"등록된 설명이 없어요.")+"</p>";
+  e.hidden=false;
+}
+function drawMap(){
+  var m=$("map");if(m.hidden){$("info").hidden=true;return}
+  var cur=$("region").value,P="",T="",L="",PS="",D="",cnt={};
+  var z=cur&&MAP.paths[cur]?(BB[cur]=BB[cur]||bbox(cur)):null,tv=z||[0,0,MAP.w,MAP.h],sc=tv[2]/MAP.w;
+  function n(k){return all.filter(function(x){return x.region===k&&left(x.due)>=0}).length}
+  Object.keys(MAP.paths).forEach(function(k){
+    cnt[k]=n(k);
+    var pp="<path data-r='"+k+"' class='"+(k===cur?"on ":"")+(cnt[k]?"":"zero")+(z&&k!==cur?" dim":"")+"' style='--h:"+Math.min(cnt[k]*16,64)+"' d='"+MAP.paths[k]+"'><title>"+k+" "+cnt[k]+"건</title></path>";
+    if(k===cur&&z)PS=pp;else P+=pp;
+  });
+  Object.keys(z?{}:INN).forEach(function(k){
+    var p=INN[k];
+    T+="<g data-r='"+k+"'><text class='nm' x='"+p[0]+"' y='"+p[1]+"' text-anchor='middle' font-size='13'>"+k+"</text>"+bdg(k,p[0],p[1]+17,11,13,cnt[k])+"</g>";
+  });
+  Object.keys(z?{}:OUT).forEach(function(k){
+    var p=OUT[k];
+    T+="<g data-r='"+k+"'>"+bdg(k,p[0],p[1],10,12,cnt[k])+"<text class='nm' x='"+(p[0]+p[2])+"' y='"+(p[1]+p[3])+"' text-anchor='"+p[4]+"' font-size='13'>"+k+"</text></g>";
+  });
+  if(!z||(SEL>=0&&all[SEL].region!==cur))SEL=-1;
+  showInfo();
+  if(z)all.forEach(function(v,i){
+    if(v.region!==cur||v.lat==null||left(v.due)<0)return;
+    var l=left(v.due),px=(v.lng*PJ[0]-PJ[1])*PJ[3],py=(-v.lat-PJ[2])*PJ[3];
+    var c=l<=7?"#d6336c":l<=30?"#2b4cff":"#1b1f2a";
+    var R=17*sc,kk=1.35*R/24,ic=IC[(v.category||"").slice(0,2)];
+    D+="<g class='pt"+(i===SEL?" sel":"")+"' data-i='"+i+"'><circle cx='"+px.toFixed(1)+"' cy='"+py.toFixed(1)+"' r='"+R.toFixed(2)+"' style='fill:"+c+"'/>"+(ic?"<path d='"+ic+"' transform='translate("+px.toFixed(1)+" "+py.toFixed(1)+") scale("+kk.toFixed(4)+") translate(-12 -12)' fill='#fff' fill-rule='evenodd'/>":"")+"<title>"+esc(v.name)+" \u00b7 "+(l===0?"\uc624\ub298 \ub9c8\uac10":"D-"+l)+"</title></g>";
+  });
+  m.classList.toggle("zoom",!!z);
+  m.innerHTML=(z?"<div style='font-weight:700;font-size:18px;margin-bottom:4px'>"+cur+" · 접수 가능 "+cnt[cur]+"건</div><div class='lg'><span><i style='background:#d6336c'></i>7일 이내</span><span><i style='background:#2b4cff'></i>30일 이내</span><span><i style='background:#1b1f2a'></i>그 외</span></div>":"")+"<svg viewBox='"+PV.join(" ")+"' role='img' aria-label='대한민국 지도'>"+"<defs><filter id='bl' x='-60%' y='-60%' width='220%' height='220%'><feGaussianBlur stdDeviation='"+(z?3*sc:0)+"'/></filter></defs>"+P+PS+L+T+D+"</svg>"+(z?"<button class='etc' style='float:left' data-r='"+cur+"'>← 전국 보기</button>":"")+"<button class='etc"+(cur==="기타"?" on":"")+"' data-r='기타'>기타 지역 "+n("기타")+"건</button><div style='clear:both'></div>";
+  var sv=m.querySelector("svg"),from=PV.slice(),t0=performance.now();
+  if(AN)cancelAnimationFrame(AN);
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){PV=tv.slice();sv.setAttribute("viewBox",PV.join(" "));return}
+  function st(t){var k=Math.min((t-t0)/450,1),e=1-Math.pow(1-k,3);PV=from.map(function(a,i){return a+(tv[i]-a)*e});sv.setAttribute("viewBox",PV.join(" "));if(k<1)AN=requestAnimationFrame(st)}
+  AN=requestAnimationFrame(st);
+}
+function render(){
+  var q=$("q").value.trim().toLowerCase(),rg=$("region").value,ct=$("cat").value,st=$("status").value,so=$("sort").value;
+  var list=all.filter(function(x){
+    return (!rg||x.region===rg)&&(!ct||x.category===ct)&&(!st||x.status===st)&&(!q||(x.name+" "+x.org).toLowerCase().indexOf(q)>=0);
+  });
+  list.sort(function(a,b){
+    if(so==="fee")return (b.fee||0)-(a.fee||0);
+    if(so==="new")return a.posted<b.posted?1:-1;
+    var la=left(a.due),lb=left(b.due),da=la<0,db=lb<0;
+    if(da!==db)return da?1:-1;
+    return da?lb-la:la-lb;
+  });
+  drawMap();
+  $("count").textContent=list.length+"건";
+  $("rows").innerHTML=list.length?list.map(function(x){
+    var l=left(x.due),dd=l<0?"마감":l===0?"오늘":"D-"+l,cls=l<0?"done":l<=7?"soon":l<=30?"mid":"";
+    var tag=x.status==="완료"?"fin":x.status.indexOf("심사")===0?"judge":(l>=0&&l<=7)?"hot":(x.status==="작품접수중"||x.status==="참가등록중")?"open":x.status==="예정"?"wait":"";
+    return "<tr><td><span class='dday "+cls+"'>"+dd+"</span><br><small>"+esc(x.due)+"</small></td>"+
+      "<td class='name'>"+(x.url&&/^https?:\/\//.test(x.url)?"<a href=\""+esc(x.url)+"\" target=\"_blank\" rel=\"noopener\">"+esc(x.name)+"</a>":esc(x.name))+"<small>"+esc(x.org)+"</small></td>"+
+      "<td><span class='tag "+tag+"'>"+esc(x.status)+"</span></td>"+
+      "<td>"+esc(x.region)+"</td><td>"+esc(x.category)+"</td>"+
+      "<td>"+(x.fee?x.fee+"억":"-")+"</td><td>"+(x.area?x.area.toLocaleString()+"㎡":"-")+"</td></tr>";
+  }).join(""):"<tr><td colspan='7' class='empty'>조건에 맞는 공모가 없어요. 필터를 줄여 보세요.</td></tr>";
+}
+load().then(function(d){
+  all=d;fill("region","region");fill("cat","category");fill("status","status");
+  ["q","region","cat","status","sort"].forEach(function(id){$(id).addEventListener("input",render)});
+  $("map").addEventListener("click",function(e){
+    var d=e.target.closest(".pt");
+    if(d){var i=+d.getAttribute("data-i");SEL=SEL===i?-1:i;Array.prototype.forEach.call($("map").querySelectorAll(".pt"),function(c){c.classList.toggle("sel",+c.getAttribute("data-i")===SEL)});showInfo();return}
+    var b=e.target.closest("[data-r]");if(!b)return;
+    var r=b.getAttribute("data-r");$("region").value=$("region").value===r?"":r;
+    render();
+  });
+  $("tabs").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    Array.prototype.forEach.call($("tabs").children,function(t){t.classList.toggle("on",t===b)});
+    $("map").hidden=b.getAttribute("data-v")!=="map";render();
+  });
+  render();
+});
+</script>
+</body>
+</html>
