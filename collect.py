@@ -5,7 +5,7 @@ KEY = urllib.parse.unquote(os.environ.get("G2B_KEY", "").strip())
 BASES = ["https://apis.data.go.kr/1230000/ad/BidPublicInfoService02",
          "http://apis.data.go.kr/1230000/ad/BidPublicInfoService02"]
 OP = "getBidPblancListInfoServcPPSSrch02"
-KEYWORDS = ["설계공모", "현상설계", "건축설계"]
+KEYWORDS = ["설계공모", "현상설계", "설계경기"]
 LOOKBACK = int(os.environ.get("LOOKBACK_DAYS", "45"))   # 며칠 전 공고까지 볼지
 WINDOW = int(os.environ.get("WINDOW_DAYS", "7"))        # 한 번에 조회할 기간
 KEEP_DONE_DAYS = 14                                      # 마감 후 며칠까지 남길지
