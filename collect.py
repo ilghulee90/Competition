@@ -12,7 +12,7 @@ KIRA = "https://www.kira.or.kr/jsp/main/03/01_01.jsp"   # 대한건축사협회 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; personal-design-competition-list)"}
 LOOKBACK = int(os.environ.get("LOOKBACK_DAYS", "45"))   # 며칠 전 공고까지 볼지
 WINDOW = int(os.environ.get("WINDOW_DAYS", "7"))        # 한 번에 조회할 기간
-KEEP_DONE_DAYS = 14                                      # 마감 후 며칠까지 남길지
+KEEP_DONE_DAYS = 365                                     # 마감 후 며칠까지 남길지(지난 공모 보관)
 SEP = "・"
 
 REGIONS = [("서울", "서울"), ("부산", "부산"), ("대구", "대구"), ("인천", "인천"), ("광주", "광주"),
@@ -175,7 +175,7 @@ class RowParser(HTMLParser):
 def collect_kira(now, today):
     out, seen = [], set()
     for bid_type in ("BID_TYPE01", "BID_TYPE02"):
-        for page in range(0, 8):
+        for page in range(0, 15):
             url = f"{KIRA}?bidType={bid_type}&page={page}"
             try:
                 req = urllib.request.Request(url, headers=UA)
@@ -223,6 +223,27 @@ def collect_g2b(now, today):
     return rows
 
 
+def load_old(today):
+    """이전에 저장한 data.json을 읽어서 계속 쌓아 둡니다(마감 후 KEEP_DONE_DAYS일까지)."""
+    try:
+        with open("data.json", encoding="utf-8") as f:
+            old = json.load(f)
+    except Exception:
+        return []
+    keep = []
+    for r in old:
+        try:
+            d = dt.date.fromisoformat(r["due"])
+        except Exception:
+            continue
+        if (today - d).days > KEEP_DONE_DAYS:
+            continue
+        if d < today and r.get("status") in ("예정", "작품접수중", "참가등록중"):
+            r["status"] = "완료"
+        keep.append(r)
+    return keep
+
+
 def main():
     if not KEY:
         sys.exit("G2B_KEY가 비어 있어요. GitHub Secrets에 인증키를 저장했는지 확인하세요.")
@@ -236,7 +257,9 @@ def main():
         print(f"[협회] 건너뜀: {e}"); kira = []
     print(f"[협회] {len(kira)}건")
     merged = {}
-    for r in kira + g2b:                      # 협회 게시판을 우선, 이름이 같으면 중복 제거
+    old = load_old(today)
+    print(f"[기존] {len(old)}건 이어받음")
+    for r in kira + g2b + old:                # 새로 읽은 것을 우선, 이름이 같으면 중복 제거
         merged.setdefault(re.sub(r"[\W_]", "", r["name"])[:30], r)
     rows = sorted(merged.values(), key=lambda r: r["due"])
     with open("data.json", "w", encoding="utf-8") as f:
