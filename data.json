@@ -563,12 +563,25 @@
   "org": "한국전력공사",
   "region": "강원",
   "category": "기타",
-  "status": "작품접수중",
+  "status": "완료",
   "due": "2026-12-07",
   "posted": "2026-11-27",
   "fee": null,
   "area": null,
   "desc": "한국전력공사 · 대한건축사협회 공고게시판 2026-11-27 등록",
   "url": "https://www.kira.or.kr/jsp/main/03/01_01.jsp?bidType=BID_TYPE01"
+ },
+ {
+  "name": "인천광역시교육청 설계공모 심사시스템 기능개선 및 유지관리 용역(협상에의한계약)",
+  "org": "인천광역시교육청",
+  "region": "인천",
+  "category": "교육・연구",
+  "status": "예정",
+  "due": "2026-12-18",
+  "posted": "2026-12-07",
+  "fee": 0.7,
+  "area": null,
+  "desc": "인천광역시교육청 공고번호 R26BK01884305-000",
+  "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01884305&bidPbancOrd=000"
  }
 ]
